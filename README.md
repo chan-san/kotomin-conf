@@ -11,10 +11,10 @@
   ブラウザを閉じても自動で戻る / 戻れなければ一覧から自分をタップ
 - 投影画面: `/host#key=主催者キー` … 一度開けばキーは端末に保存される
 - リモコン(操作だけ): `/host#key=主催者キー&remote`(スマホなどで。投影PCと同時に開ける。2回目からは `/host#remote` だけでOK)
-- キーが違う・サーバーに `HOST_KEY` が未設定のときは、投影画面もリモコンもその旨を表示してキーを入れ直せる
+- キーが違うときは、投影画面もリモコンもその旨を表示してキーを入れ直せる
 - 集計: `/api/admin/stats?key=主催者キー` / CSV: `/api/admin/export?kind=all&key=主催者キー`(kind: cheer, comment, stamp, superchat, points, checkin …)
 
-主催者キーは Workers のシークレット `HOST_KEY`。**未設定だと主催者画面・管理APIは使えない**ので必ず設定する:
+主催者キーは Workers のシークレット `HOST_KEY`。**未設定なら `kotomin`**。変えたいときは設定する:
 ```bash
 npx wrangler secret put HOST_KEY
 ```

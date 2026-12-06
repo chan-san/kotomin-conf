@@ -1,7 +1,7 @@
 import { Hono, type Context } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import type { Env } from "./env";
-import { MAX_SLIDE_CHUNKS, Room, SLIDE_CHUNK, type Result } from "./room";
+import { DEFAULT_HOST_KEY, MAX_SLIDE_CHUNKS, Room, SLIDE_CHUNK, type Result } from "./room";
 
 export { Room };
 
@@ -29,8 +29,8 @@ function rememberToken(c: Context, token: string) {
 
 function isHost(c: Context<{ Bindings: Env }>): boolean {
   const key = c.req.query("key") || c.req.header("X-Host-Key") || "";
-  // HOST_KEY 未設定なら主催者機能は使えない(既定値は持たない)
-  return !!c.env.HOST_KEY && key === c.env.HOST_KEY;
+  // HOST_KEY 未設定なら既定値 "kotomin"
+  return key === (c.env.HOST_KEY || DEFAULT_HOST_KEY);
 }
 
 app.onError((err, c) => {
@@ -144,7 +144,6 @@ app.route(`/api/rooms/${ROOM}`, api);
 // ---- 主催者: 集計 ----
 /** 主催者キーの確認(投影画面・リモコンが開くときに使う) */
 app.get("/api/admin/check", (c) => {
-  if (!c.env.HOST_KEY) return c.json({ error: "サーバーに主催者キー(HOST_KEY)が設定されていません。Cloudflare の Variables and Secrets で設定してください" }, 503);
   if (!isHost(c)) return c.json({ error: "主催者キーが違います" }, 401);
   return c.json({ ok: true });
 });

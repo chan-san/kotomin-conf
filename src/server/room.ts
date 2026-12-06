@@ -32,6 +32,8 @@ const RATE_MAX = 10; // コメント・応援・スパチャ
 const STAMP_RATE_MAX = 30; // スタンプは連打OK(1人 毎秒6回まで)
 const X_POLL_MS = 30000;
 export const SLIDE_CHUNK = 1024 * 1024;
+/** HOST_KEY を設定していないときの主催者キー */
+export const DEFAULT_HOST_KEY = "kotomin";
 export const MAX_SLIDE_CHUNKS = 40; // 40MB まで
 
 /**
@@ -417,7 +419,7 @@ export class Room extends DurableObject<Env> {
     let attachment: Attachment;
     const pid = token ? engine.playerIdByToken(token) : null;
     if (pid) attachment = { playerId: pid, host: false };
-    else if (hostKey && this.env.HOST_KEY && hostKey === this.env.HOST_KEY) attachment = { playerId: null, host: true };
+    else if (hostKey && hostKey === (this.env.HOST_KEY || DEFAULT_HOST_KEY)) attachment = { playerId: null, host: true };
     else return new Response("Unauthorized", { status: 401 });
 
     const pair = new WebSocketPair();
