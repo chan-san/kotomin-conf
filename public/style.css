@@ -879,7 +879,10 @@ button, input { font: inherit; }
 .ctrl-box .row { gap: 6px; margin-top: 6px; }
 .ctrl-box select.ctrl-select { width: 100%; }
 .host.remote { height: auto; min-height: 100dvh; overflow: auto; }
-.host.remote > :not(.ctrl) { display: none !important; }
+.host.remote > :not(.ctrl):not(.hostbar) { display: none !important; }
+/* リモコンでも上に「接続●・今のシーン・人数」を出す(つながっているか分かるように) */
+.host.remote > .hostbar { display: flex !important; position: sticky; top: 0; z-index: 80; flex-wrap: wrap; row-gap: 4px; padding: 10px 16px; background: var(--ink2); }
+.host.remote .status.off { color: #fff; background: #4a2a33; padding: 2px 10px; border-radius: 99px; }
 .host.remote .ctrl { position: static; padding: 16px; align-items: stretch; }
 .host.remote .ctrl-panel { width: 100%; max-height: none; }
 .host.remote .ctrl-toggle { display: none; }
@@ -1280,3 +1283,6 @@ html, body { overflow-x: hidden; }
 .stage-label, .lt-kicker, .feed-item.system, .break-timer, .pshow-left { color: #fff; text-shadow: 0 3px 0 var(--pink-deep); }
 .title-kt { width: min(56%, 380px); }
 .ph-bg { filter: blur(14px) saturate(1.2) brightness(0.85); }
+
+/* リモコンでは、写真撮影シーンでも上のバー(接続●・シーン)を出す */
+body .host.remote > .hostbar { display: flex !important; }
