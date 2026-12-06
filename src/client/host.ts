@@ -1,6 +1,6 @@
 /**
  * 投影画面(主催者)。シーン: 歓談 / LT / 乾杯 / 休憩 / ビンゴ / 締め
- * URL: /host#key=主催者キー   操作だけのリモコン: /host#remote
+ * URL: /host#key=主催者キー   操作だけのリモコン: /host#key=主催者キー&remote(2回目からは /host#remote)
  */
 import qrcode from "qrcode-generator";
 import { CHEERS, EVENT, PRIZES, SCHEDULE } from "../seed/event";
@@ -43,16 +43,34 @@ const hostKey = overrides.hostKey ?? hashKey ?? store.get(KEY);
 const app = $("#app");
 const joinUrl = overrides.joinUrl ?? `${location.origin}/`;
 
-if (!hostKey) {
-  const input = h("input", { type: "password", id: "host-key", placeholder: "主催者キー" });
+/** キーの入力画面(キーがない・違うとき) */
+function askKey(message = "") {
+  const input = h("input", { type: "password", id: "host-key", placeholder: "主催者キー", autocomplete: "current-password" }) as HTMLInputElement;
   const btn = h("button", { type: "button", class: "btn btn-primary" }, "開く");
-  btn.addEventListener("click", () => {
+  const go = () => {
+    if (!input.value.trim()) return;
     store.set(KEY, input.value.trim());
     location.reload();
-  });
-  app.replaceChildren(h("div", { class: "panel center" }, h("p", {}, "主催者キーを入れてください"), h("div", { class: "field" }, input), btn));
-} else {
-  start(hostKey);
+  };
+  btn.addEventListener("click", go);
+  input.addEventListener("keydown", (e) => e.key === "Enter" && go());
+  app.replaceChildren(
+    h("div", { class: "panel center" }, h("p", {}, remote ? "リモコン: 主催者キーを入れてください" : "主催者キーを入れてください"), message ? h("p", { class: "error-text" }, message) : "", h("div", { class: "field" }, input), btn),
+  );
+}
+
+if (!hostKey) askKey();
+else if (overrides.hostKey) start(hostKey);
+else {
+  // 先にキーが正しいか確かめる。違えば保存したキーを消して入れ直してもらう(黙って接続し続けない)
+  fetch(`/api/admin/check?key=${encodeURIComponent(hostKey)}`)
+    .then(async (r) => {
+      if (r.ok) return start(hostKey);
+      const body = (await r.json().catch(() => ({}))) as { error?: string };
+      store.remove(KEY);
+      askKey(body.error ?? "主催者キーを確認できませんでした");
+    })
+    .catch(() => start(hostKey)); // 電波が悪いだけなら、いつも通り接続を試み続ける
 }
 
 function qrSvg(text: string): string {

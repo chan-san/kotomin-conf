@@ -142,6 +142,13 @@ api.post("/talk/google", async (c) => {
 app.route(`/api/rooms/${ROOM}`, api);
 
 // ---- 主催者: 集計 ----
+/** 主催者キーの確認(投影画面・リモコンが開くときに使う) */
+app.get("/api/admin/check", (c) => {
+  if (!c.env.HOST_KEY) return c.json({ error: "サーバーに主催者キー(HOST_KEY)が設定されていません。Cloudflare の Variables and Secrets で設定してください" }, 503);
+  if (!isHost(c)) return c.json({ error: "主催者キーが違います" }, 401);
+  return c.json({ ok: true });
+});
+
 app.get("/api/admin/stats", async (c) => {
   if (!isHost(c)) return c.json({ error: "unauthorized" }, 401);
   return c.json(await room(c.env).stats());
